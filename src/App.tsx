@@ -73,6 +73,7 @@ function App() {
   const [inventory, setInventory] = useState<Collectible[] | null>(null);
   const [activeTab, setActiveTab] = useState<'about' | 'avatar' | 'inventory' | 'limiteds'>('about');
   const [view, setView] = useState<'search' | 'docs'>('search');
+  const [codeLang, setCodeLang] = useState<'curl' | 'js' | 'python' | 'php' | 'go'>('curl');
 
   // Simple client-side routing
   useEffect(() => {
@@ -326,68 +327,76 @@ function App() {
           <pre><code>x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60</code></pre>
           
           <h3>2. เส้นทาง API (Endpoints &amp; ตัวอย่างการเรียก)</h3>
-          <p>ระบบของเรามีเส้น API ให้เลือกใช้งานทั้งหมด 4 เส้นทาง พร้อมตัวอย่างคำสั่ง cURL ดังนี้:</p>
-          
+
+          <div className="tabs-container" style={{ marginBottom: '0.5rem' }}>
+            {([
+              { id: 'curl', label: 'cURL' },
+              { id: 'js', label: 'JavaScript' },
+              { id: 'python', label: 'Python' },
+              { id: 'php', label: 'PHP' },
+              { id: 'go', label: 'Go' }
+            ] as const).map((lang) => (
+              <button
+                key={lang.id}
+                type="button"
+                className={`tab-button ${codeLang === lang.id ? 'active' : ''}`}
+                onClick={() => setCodeLang(lang.id)}
+              >
+                {lang.label}
+              </button>
+            ))}
+          </div>
+
           <div className="docs-container">
-            <div className="endpoint-card">
-              <div className="endpoint-header">
-                <span className="method-badge">GET</span>
-                <code className="endpoint-path">/api/user/:id_or_username</code>
-              </div>
-              <p>
-                ดึงข้อมูลโปรไฟล์หลัก (ชื่อ, Avatar, วันสมัคร, สถิติผู้ติดตาม/เพื่อน) — <em>รองรับทั้ง Username และ User ID</em>
-              </p>
-              <div className="curl-preview-header">
-                <span>cURL</span>
-                <CopyButton text={`curl -H "x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60" https://roblox-information.vercel.app/api/user/<username_or_id>`} />
-              </div>
-              <pre><code>{'curl -H "x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60" https://roblox-information.vercel.app/api/user/<username_or_id>'}</code></pre>
-            </div>
+            {([
+              {
+                path: '/api/user/:id_or_username',
+                urlPath: '/api/user/<username_or_id>',
+                desc: 'ดึงข้อมูลโปรไฟล์หลัก (ชื่อ, Avatar, วันสมัคร, สถิติผู้ติดตาม/เพื่อน) — รองรับทั้ง Username และ User ID'
+              },
+              {
+                path: '/api/inventory/:id',
+                urlPath: '/api/inventory/<user_id>',
+                desc: 'ดึงข้อมูลไอเทมในคลังเก็บของ 100 ชิ้นล่าสุด (ใช้ User ID)'
+              },
+              {
+                path: '/api/equipped/:id',
+                urlPath: '/api/equipped/<user_id>',
+                desc: 'ดึงข้อมูลไอเทมและอุปกรณ์ที่ตัวละครกำลังสวมใส่อยู่ปัจจุบัน (ใช้ User ID)'
+              },
+              {
+                path: '/api/limiteds/:id',
+                urlPath: '/api/limiteds/<user_id>',
+                desc: 'ดึงข้อมูลไอเทมของสะสมหายาก (Limited Collectibles) ที่ผู้เล่นครอบครอง (ใช้ User ID)'
+              }
+            ]).map((ep) => {
+              const fullUrl = `https://roblox-information.vercel.app${ep.urlPath}`;
+              const key = 'rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60';
+              const snippets: Record<typeof codeLang, string> = {
+                curl: `curl -H "x-api-key: ${key}" ${fullUrl}`,
+                js: `const res = await fetch("${fullUrl}", {\n  headers: { "x-api-key": "${key}" }\n});\nconst data = await res.json();\nconsole.log(data);`,
+                python: `import requests\n\nres = requests.get(\n    "${fullUrl}",\n    headers={"x-api-key": "${key}"}\n)\nprint(res.json())`,
+                php: `<?php\n$ch = curl_init("${fullUrl}");\ncurl_setopt($ch, CURLOPT_HTTPHEADER, ["x-api-key: ${key}"]);\ncurl_setopt($ch, CURLOPT_RETURNTRANSFER, true);\n$response = curl_exec($ch);\ncurl_close($ch);\necho $response;`,
+                go: `req, _ := http.NewRequest("GET", "${fullUrl}", nil)\nreq.Header.Set("x-api-key", "${key}")\nresp, _ := http.DefaultClient.Do(req)\ndefer resp.Body.Close()`
+              };
+              const snippet = snippets[codeLang];
+              const langLabel = { curl: 'cURL', js: 'JavaScript (fetch)', python: 'Python (requests)', php: 'PHP (cURL)', go: 'Go (net/http)' }[codeLang];
 
-            <div className="endpoint-card">
-              <div className="endpoint-header">
-                <span className="method-badge">GET</span>
-                <code className="endpoint-path">/api/inventory/:id</code>
-              </div>
-              <p>
-                ดึงข้อมูลไอเทมในคลังเก็บของ 100 ชิ้นล่าสุด (ใช้ User ID)
-              </p>
-              <div className="curl-preview-header">
-                <span>cURL</span>
-                <CopyButton text={`curl -H "x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60" https://roblox-information.vercel.app/api/inventory/<user_id>`} />
-              </div>
-              <pre><code>{'curl -H "x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60" https://roblox-information.vercel.app/api/inventory/<user_id>'}</code></pre>
-            </div>
-
-            <div className="endpoint-card">
-              <div className="endpoint-header">
-                <span className="method-badge">GET</span>
-                <code className="endpoint-path">/api/equipped/:id</code>
-              </div>
-              <p>
-                ดึงข้อมูลไอเทมและอุปกรณ์ที่ตัวละครกำลังสวมใส่อยู่ปัจจุบัน (ใช้ User ID)
-              </p>
-              <div className="curl-preview-header">
-                <span>cURL</span>
-                <CopyButton text={`curl -H "x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60" https://roblox-information.vercel.app/api/equipped/<user_id>`} />
-              </div>
-              <pre><code>{'curl -H "x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60" https://roblox-information.vercel.app/api/equipped/<user_id>'}</code></pre>
-            </div>
-
-            <div className="endpoint-card">
-              <div className="endpoint-header">
-                <span className="method-badge">GET</span>
-                <code className="endpoint-path">/api/limiteds/:id</code>
-              </div>
-              <p>
-                ดึงข้อมูลไอเทมของสะสมหายาก (Limited Collectibles) ที่ผู้เล่นครอบครอง (ใช้ User ID)
-              </p>
-              <div className="curl-preview-header">
-                <span>cURL</span>
-                <CopyButton text={`curl -H "x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60" https://roblox-information.vercel.app/api/limiteds/<user_id>`} />
-              </div>
-              <pre><code>{'curl -H "x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60" https://roblox-information.vercel.app/api/limiteds/<user_id>'}</code></pre>
-            </div>
+              return (
+                <div key={ep.path} className="endpoint-card">
+                  <div className="endpoint-header">
+                    <span className="method-badge">GET</span>
+                    <code className="endpoint-path">{ep.path}</code>
+                  </div>
+                  <p>{ep.desc}</p>
+                  <div className="curl-preview-header">
+                    <span>{langLabel}</span>
+                    <CopyButton text={snippet} />
+                  </div>
+                  <pre><code>{snippet}</code></pre>
+                </div>
+              );
+            })}
           </div>
 
         </div>
