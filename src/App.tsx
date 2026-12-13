@@ -71,7 +71,6 @@ function App() {
   const [collectibles, setCollectibles] = useState<Collectible[] | null>(null);
   const [equipped, setEquipped] = useState<Collectible[] | null>(null);
   const [inventory, setInventory] = useState<Collectible[] | null>(null);
-  const [pastUsernames, setPastUsernames] = useState<string[] | null>(null);
   const [activeTab, setActiveTab] = useState<'about' | 'avatar' | 'inventory' | 'limiteds'>('about');
   const [view, setView] = useState<'search' | 'docs'>('search');
 
@@ -127,7 +126,6 @@ function App() {
     setCollectibles(null);
     setEquipped(null);
     setInventory(null);
-    setPastUsernames(null);
     setActiveTab('about');
 
     try {
@@ -282,15 +280,7 @@ function App() {
         setInventory(invData.length > 0 ? invData : null);
       };
 
-      const fetchUsernameHistory = async () => {
-        const histRes = await fetch(`/proxy/users/v1/users/${userId}/username-history?limit=10&sortOrder=Desc`);
-        if (!histRes.ok) return;
-        const histJson = await histRes.json();
-        const names = (histJson.data || []).map((item: any) => item.name).filter(Boolean);
-        setPastUsernames(names.length > 0 ? names : null);
-      };
-
-      await Promise.allSettled([fetchCollectibles(), fetchEquipped(), fetchFullInventory(), fetchUsernameHistory()]);
+      await Promise.allSettled([fetchCollectibles(), fetchEquipped(), fetchFullInventory()]);
 
     } catch (err: any) {
       setError(err.message || 'An unexpected error occurred');
@@ -330,80 +320,74 @@ function App() {
           <h3>1. การยืนยันตัวตน (Authentication)</h3>
           <p>เนื่องจากระบบนี้เป็นแบบ No DB คุณต้องแนบ <strong>API Key</strong> ไปกับ Header ของทุกคำขอเพื่อยืนยันตัวตนเสมอครับ</p>
           <div className="curl-preview-header">
-            <div style={{ color: '#cbd5e1', fontSize: '0.8rem', fontWeight: 600 }}>Header:</div>
+            <span>Header</span>
             <CopyButton text={`x-api-key: developer_key_123`} />
           </div>
-          <pre style={{ margin: '0 0 1.5rem 0', background: '#090d16' }}><code>x-api-key: developer_key_123</code></pre>
+          <pre><code>x-api-key: developer_key_123</code></pre>
           
-          <h3>2. เส้นทาง API (Endpoints & ตัวอย่างการเรียก)</h3>
+          <h3>2. เส้นทาง API (Endpoints &amp; ตัวอย่างการเรียก)</h3>
           <p>ระบบของเรามีเส้น API ให้เลือกใช้งานทั้งหมด 4 เส้นทาง พร้อมตัวอย่างคำสั่ง cURL ดังนี้:</p>
           
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', marginBottom: '2.5rem' }}>
-            
-            {/* Endpoint 1: User */}
-            <div style={{ background: 'rgba(59, 130, 246, 0.05)', border: '1px solid rgba(59, 130, 246, 0.2)', borderLeft: '4px solid #3b82f6', padding: '1.25rem', borderRadius: '8px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
-                <span style={{ background: '#3b82f6', color: '#fff', padding: '0.2rem 0.6rem', borderRadius: '4px', fontWeight: 'bold', fontSize: '0.85rem' }}>GET</span>
-                <code style={{ fontSize: '1.05rem', background: 'transparent', padding: 0, color: '#e2e8f0', fontWeight: '600' }}>/api/user/:id_or_username</code>
+          <div className="docs-container">
+            <div className="endpoint-card">
+              <div className="endpoint-header">
+                <span className="method-badge">GET</span>
+                <code className="endpoint-path">/api/user/:id_or_username</code>
               </div>
-              <p style={{ color: '#94a3b8', fontSize: '0.9rem', margin: '0 0 0.75rem 0' }}>
+              <p>
                 ดึงข้อมูลโปรไฟล์หลัก (ชื่อ, Avatar, วันสมัคร, สถิติผู้ติดตาม/เพื่อน) — <em>รองรับทั้ง Username และ User ID</em>
               </p>
               <div className="curl-preview-header">
-                <div style={{ color: '#cbd5e1', fontSize: '0.8rem', fontWeight: 600 }}>ตัวอย่างคำสั่ง (cURL):</div>
+                <span>cURL</span>
                 <CopyButton text={`curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/user/DTO2654`} />
               </div>
-              <pre style={{ margin: 0, background: '#090d16' }}><code>curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/user/DTO2654</code></pre>
+              <pre><code>curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/user/DTO2654</code></pre>
             </div>
 
-            {/* Endpoint 2: Inventory */}
-            <div style={{ background: 'rgba(168, 85, 247, 0.05)', border: '1px solid rgba(168, 85, 247, 0.2)', borderLeft: '4px solid #a855f7', padding: '1.25rem', borderRadius: '8px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
-                <span style={{ background: '#a855f7', color: '#fff', padding: '0.2rem 0.6rem', borderRadius: '4px', fontWeight: 'bold', fontSize: '0.85rem' }}>GET</span>
-                <code style={{ fontSize: '1.05rem', background: 'transparent', padding: 0, color: '#e2e8f0', fontWeight: '600' }}>/api/inventory/:id</code>
+            <div className="endpoint-card">
+              <div className="endpoint-header">
+                <span className="method-badge">GET</span>
+                <code className="endpoint-path">/api/inventory/:id</code>
               </div>
-              <p style={{ color: '#94a3b8', fontSize: '0.9rem', margin: '0 0 0.75rem 0' }}>
+              <p>
                 ดึงข้อมูลไอเทมในคลังเก็บของ 100 ชิ้นล่าสุด (ใช้ User ID)
               </p>
               <div className="curl-preview-header">
-                <div style={{ color: '#cbd5e1', fontSize: '0.8rem', fontWeight: 600 }}>ตัวอย่างคำสั่ง (cURL):</div>
+                <span>cURL</span>
                 <CopyButton text={`curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/inventory/4217570031`} />
               </div>
-              <pre style={{ margin: 0, background: '#090d16' }}><code>curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/inventory/4217570031</code></pre>
+              <pre><code>curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/inventory/4217570031</code></pre>
             </div>
 
-            {/* Endpoint 3: Equipped */}
-            <div style={{ background: 'rgba(16, 185, 129, 0.05)', border: '1px solid rgba(16, 185, 129, 0.2)', borderLeft: '4px solid #10b981', padding: '1.25rem', borderRadius: '8px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
-                <span style={{ background: '#10b981', color: '#fff', padding: '0.2rem 0.6rem', borderRadius: '4px', fontWeight: 'bold', fontSize: '0.85rem' }}>GET</span>
-                <code style={{ fontSize: '1.05rem', background: 'transparent', padding: 0, color: '#e2e8f0', fontWeight: '600' }}>/api/equipped/:id</code>
+            <div className="endpoint-card">
+              <div className="endpoint-header">
+                <span className="method-badge">GET</span>
+                <code className="endpoint-path">/api/equipped/:id</code>
               </div>
-              <p style={{ color: '#94a3b8', fontSize: '0.9rem', margin: '0 0 0.75rem 0' }}>
+              <p>
                 ดึงข้อมูลไอเทมและอุปกรณ์ที่ตัวละครกำลังสวมใส่อยู่ปัจจุบัน (ใช้ User ID)
               </p>
               <div className="curl-preview-header">
-                <div style={{ color: '#cbd5e1', fontSize: '0.8rem', fontWeight: 600 }}>ตัวอย่างคำสั่ง (cURL):</div>
+                <span>cURL</span>
                 <CopyButton text={`curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/equipped/4217570031`} />
               </div>
-              <pre style={{ margin: 0, background: '#090d16' }}><code>curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/equipped/4217570031</code></pre>
+              <pre><code>curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/equipped/4217570031</code></pre>
             </div>
 
-            {/* Endpoint 4: Limiteds */}
-            <div style={{ background: 'rgba(245, 158, 11, 0.05)', border: '1px solid rgba(245, 158, 11, 0.2)', borderLeft: '4px solid #f59e0b', padding: '1.25rem', borderRadius: '8px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
-                <span style={{ background: '#f59e0b', color: '#fff', padding: '0.2rem 0.6rem', borderRadius: '4px', fontWeight: 'bold', fontSize: '0.85rem' }}>GET</span>
-                <code style={{ fontSize: '1.05rem', background: 'transparent', padding: 0, color: '#e2e8f0', fontWeight: '600' }}>/api/limiteds/:id</code>
+            <div className="endpoint-card">
+              <div className="endpoint-header">
+                <span className="method-badge">GET</span>
+                <code className="endpoint-path">/api/limiteds/:id</code>
               </div>
-              <p style={{ color: '#94a3b8', fontSize: '0.9rem', margin: '0 0 0.75rem 0' }}>
+              <p>
                 ดึงข้อมูลไอเทมของสะสมหายาก (Limited Collectibles) ที่ผู้เล่นครอบครอง (ใช้ User ID)
               </p>
               <div className="curl-preview-header">
-                <div style={{ color: '#cbd5e1', fontSize: '0.8rem', fontWeight: 600 }}>ตัวอย่างคำสั่ง (cURL):</div>
+                <span>cURL</span>
                 <CopyButton text={`curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/limiteds/4217570031`} />
               </div>
-              <pre style={{ margin: 0, background: '#090d16' }}><code>curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/limiteds/4217570031</code></pre>
+              <pre><code>curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/limiteds/4217570031</code></pre>
             </div>
-
           </div>
 
           <h3>3. ตัวอย่างผลลัพธ์ที่ได้รับ (Response Examples)</h3>
@@ -643,12 +627,6 @@ function App() {
                     {formatDate(userData.created)}
                   </p>
                 </div>
-                {pastUsernames && pastUsernames.length > 0 && (
-                  <div className="detail-section">
-                    <h3>Previous Usernames</h3>
-                    <p className="description-text">{pastUsernames.join(', ')}</p>
-                  </div>
-                )}
               </>
             )}
 
