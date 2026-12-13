@@ -71,6 +71,7 @@ function App() {
   const [collectibles, setCollectibles] = useState<Collectible[] | null>(null);
   const [equipped, setEquipped] = useState<Collectible[] | null>(null);
   const [inventory, setInventory] = useState<Collectible[] | null>(null);
+  const [pastUsernames, setPastUsernames] = useState<string[] | null>(null);
   const [activeTab, setActiveTab] = useState<'about' | 'avatar' | 'inventory' | 'limiteds'>('about');
   const [view, setView] = useState<'search' | 'docs'>('search');
 
@@ -111,10 +112,10 @@ function App() {
     });
   };
 
-  const handleSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!search.trim()) {
-      setError('⚠️ โปรดระบุชื่อผู้เล่น หรือ รหัส User ID ก่อนทำการค้นหาครับ');
+  const runSearch = async (query: string) => {
+    const input = query.trim();
+    if (!input) {
+      setError('Please enter a Roblox username or User ID to search.');
       return;
     }
 
@@ -126,11 +127,11 @@ function App() {
     setCollectibles(null);
     setEquipped(null);
     setInventory(null);
+    setPastUsernames(null);
     setActiveTab('about');
 
     try {
       let userId: number | null = null;
-      const input = search.trim();
 
       // If the input is purely numbers, it could be a User ID
       if (/^\d+$/.test(input)) {
@@ -189,47 +190,42 @@ function App() {
         setAvatarUrl(avatarData.data[0].imageUrl);
       }
 
-      // Fetch Collectibles (Limiteds)
-      const invRes = await fetch(`/proxy/inventory/v1/users/${userId}/assets/collectibles?limit=10`);
-      let colData: Collectible[] = [];
-      if (invRes.ok) {
-        const invJson = await invRes.json();
-        if (invJson.data && invJson.data.length > 0) {
-          colData = invJson.data.slice(0, 8); // Display top 8
-          const assetIds = colData.map(c => c.assetId).join(',');
-          
-          const thumbRes = await fetch(`/proxy/thumbnails/v1/assets?assetIds=${assetIds}&size=150x150&format=Png&isCircular=false`);
-          if (thumbRes.ok) {
-            const thumbJson = await thumbRes.json();
-            colData = colData.map(c => {
-              const thumb = thumbJson.data?.find((t: any) => t.targetId === c.assetId);
-              return { ...c, imageUrl: thumb?.imageUrl };
-            });
+      // Show profile immediately; load secondary tabs in parallel
+      setLoading(false);
+
+      const fetchCollectibles = async () => {
+        const invRes = await fetch(`/proxy/inventory/v1/users/${userId}/assets/collectibles?limit=10`);
+        let colData: Collectible[] = [];
+        if (invRes.ok) {
+          const invJson = await invRes.json();
+          if (invJson.data && invJson.data.length > 0) {
+            colData = invJson.data.slice(0, 8);
+            const assetIds = colData.map(c => c.assetId).join(',');
+            const thumbRes = await fetch(`/proxy/thumbnails/v1/assets?assetIds=${assetIds}&size=150x150&format=Png&isCircular=false`);
+            if (thumbRes.ok) {
+              const thumbJson = await thumbRes.json();
+              colData = colData.map(c => {
+                const thumb = thumbJson.data?.find((t: any) => t.targetId === c.assetId);
+                return { ...c, imageUrl: thumb?.imageUrl };
+              });
+            }
           }
         }
-      }
-      setCollectibles(colData.length > 0 ? colData : null);
+        setCollectibles(colData.length > 0 ? colData : null);
+      };
 
-      // Fetch Equipped Items
-      const wearRes = await fetch(`/proxy/avatar/v1/users/${userId}/currently-wearing`);
-      if (wearRes.ok) {
+      const fetchEquipped = async () => {
+        const wearRes = await fetch(`/proxy/avatar/v1/users/${userId}/currently-wearing`);
+        if (!wearRes.ok) return;
         const wearJson = await wearRes.json();
-        if (wearJson.assetIds && wearJson.assetIds.length > 0) {
-          const topAssets = wearJson.assetIds.slice(0, 8); // Display up to 8
-          const assetIdsString = topAssets.join(',');
-          
-          // Get Thumbnails
-          const eqThumbRes = await fetch(`/proxy/thumbnails/v1/assets?assetIds=${assetIdsString}&size=150x150&format=Png&isCircular=false`);
-          let thumbMap: Record<number, string> = {};
-          if (eqThumbRes.ok) {
-            const eqThumbJson = await eqThumbRes.json();
-            eqThumbJson.data?.forEach((t: any) => {
-              thumbMap[t.targetId] = t.imageUrl;
-            });
-          }
+        if (!wearJson.assetIds || wearJson.assetIds.length === 0) return;
 
-          // Get Names
-          const eqData: Collectible[] = await Promise.all(topAssets.map(async (id: number) => {
+        const topAssets = wearJson.assetIds.slice(0, 8);
+        const assetIdsString = topAssets.join(',');
+
+        const [eqThumbRes, eqData] = await Promise.all([
+          fetch(`/proxy/thumbnails/v1/assets?assetIds=${assetIdsString}&size=150x150&format=Png&isCircular=false`),
+          Promise.all(topAssets.map(async (id: number) => {
             let name = "Unknown Item";
             try {
               const detRes = await fetch(`/proxy/economy/v2/assets/${id}/details`);
@@ -237,55 +233,75 @@ function App() {
                 const detJson = await detRes.json();
                 name = detJson.Name || name;
               }
-            } catch (e) {
+            } catch {
               // ignore error for individual item
             }
-            return {
-              assetId: id,
-              name: name,
-              recentAveragePrice: null,
-              imageUrl: thumbMap[id]
-            };
-          }));
+            return { assetId: id, name };
+          }))
+        ]);
 
-          setEquipped(eqData.length > 0 ? eqData : null);
+        const thumbMap: Record<number, string> = {};
+        if (eqThumbRes.ok) {
+          const eqThumbJson = await eqThumbRes.json();
+          eqThumbJson.data?.forEach((t: any) => {
+            thumbMap[t.targetId] = t.imageUrl;
+          });
         }
-      }
 
-      // Fetch Full Inventory (Accessories)
-      const fullInvRes = await fetch(`/proxy/inventory/v2/users/${userId}/inventory?assetTypes=Hat,HairAccessory,FaceAccessory,NeckAccessory,ShoulderAccessory,FrontAccessory,BackAccessory,WaistAccessory&limit=100&sortOrder=Desc`);
-      if (fullInvRes.ok) {
+        const merged: Collectible[] = eqData.map(item => ({
+          ...item,
+          recentAveragePrice: null,
+          imageUrl: thumbMap[item.assetId]
+        }));
+        setEquipped(merged.length > 0 ? merged : null);
+      };
+
+      const fetchFullInventory = async () => {
+        const fullInvRes = await fetch(`/proxy/inventory/v2/users/${userId}/inventory?assetTypes=Hat,HairAccessory,FaceAccessory,NeckAccessory,ShoulderAccessory,FrontAccessory,BackAccessory,WaistAccessory&limit=100&sortOrder=Desc`);
+        if (!fullInvRes.ok) return;
         const fullInvJson = await fullInvRes.json();
-        if (fullInvJson.data && fullInvJson.data.length > 0) {
-          const invAssets = fullInvJson.data;
-          const assetIdsString = invAssets.map((i: any) => i.assetId).join(',');
-          
-          // Get Thumbnails
-          const invThumbRes = await fetch(`/proxy/thumbnails/v1/assets?assetIds=${assetIdsString}&size=150x150&format=Png&isCircular=false`);
-          let thumbMap: Record<number, string> = {};
-          if (invThumbRes.ok) {
-            const invThumbJson = await invThumbRes.json();
-            invThumbJson.data?.forEach((t: any) => {
-              thumbMap[t.targetId] = t.imageUrl;
-            });
-          }
+        if (!fullInvJson.data || fullInvJson.data.length === 0) return;
 
-          const invData: Collectible[] = invAssets.map((item: any) => ({
-            assetId: item.assetId,
-            name: item.name,
-            recentAveragePrice: null,
-            imageUrl: thumbMap[item.assetId]
-          }));
-
-          setInventory(invData.length > 0 ? invData : null);
+        const invAssets = fullInvJson.data;
+        const assetIdsString = invAssets.map((i: any) => i.assetId).join(',');
+        const invThumbRes = await fetch(`/proxy/thumbnails/v1/assets?assetIds=${assetIdsString}&size=150x150&format=Png&isCircular=false`);
+        const thumbMap: Record<number, string> = {};
+        if (invThumbRes.ok) {
+          const invThumbJson = await invThumbRes.json();
+          invThumbJson.data?.forEach((t: any) => {
+            thumbMap[t.targetId] = t.imageUrl;
+          });
         }
-      }
+
+        const invData: Collectible[] = invAssets.map((item: any) => ({
+          assetId: item.assetId,
+          name: item.name,
+          recentAveragePrice: null,
+          imageUrl: thumbMap[item.assetId]
+        }));
+        setInventory(invData.length > 0 ? invData : null);
+      };
+
+      const fetchUsernameHistory = async () => {
+        const histRes = await fetch(`/proxy/users/v1/users/${userId}/username-history?limit=10&sortOrder=Desc`);
+        if (!histRes.ok) return;
+        const histJson = await histRes.json();
+        const names = (histJson.data || []).map((item: any) => item.name).filter(Boolean);
+        setPastUsernames(names.length > 0 ? names : null);
+      };
+
+      await Promise.allSettled([fetchCollectibles(), fetchEquipped(), fetchFullInventory(), fetchUsernameHistory()]);
 
     } catch (err: any) {
       setError(err.message || 'An unexpected error occurred');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    runSearch(search);
   };
 
   return (
@@ -581,7 +597,7 @@ function App() {
               <h2>
                 {userData.displayName}
               </h2>
-              <p className="username">@{userData.name}</p>
+              <p className="username">@{userData.name} · ID: {userData.id}</p>
               
               <div className={`status-badge ${userData.isBanned ? 'banned' : ''}`}>
                 {userData.isBanned ? 'Banned' : 'Active'}
@@ -627,6 +643,12 @@ function App() {
                     {formatDate(userData.created)}
                   </p>
                 </div>
+                {pastUsernames && pastUsernames.length > 0 && (
+                  <div className="detail-section">
+                    <h3>Previous Usernames</h3>
+                    <p className="description-text">{pastUsernames.join(', ')}</p>
+                  </div>
+                )}
               </>
             )}
 
