@@ -756,8 +756,9 @@ h1 {
 }
 
 .copy-code-btn.copied {
-  color: var(--accent-success);
-  border-color: rgba(15, 123, 108, 0.3);
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.15);
+  border-color: rgba(52, 211, 153, 0.4);
 }
 
 /* Loading Spinner */
