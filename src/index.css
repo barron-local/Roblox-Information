@@ -614,6 +614,82 @@ h1 {
   gap: 1.5rem;
 }
 
+.docs-card {
+  gap: 1rem;
+  line-height: 1.65;
+}
+
+.docs-card h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.docs-card h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 0.75rem;
+}
+
+.docs-card p {
+  color: var(--text-secondary);
+  font-size: 0.925rem;
+}
+
+.docs-card pre {
+  background: #1e293b !important;
+  color: #e2e8f0;
+  padding: 0.85rem 1rem;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.825rem;
+  line-height: 1.55;
+}
+
+.docs-card code {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.docs-card div > code {
+  color: var(--text-primary) !important;
+}
+
+.curl-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0f172a;
+  color: #cbd5e1;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  margin-top: 0.5rem;
+}
+
+.copy-button,
+.copy-btn,
+.copy-code-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.copy-button:hover,
+.copy-btn:hover,
+.copy-code-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
 .endpoint-card {
   background: var(--bg-base);
   border: 1px solid var(--border-subtle);
@@ -664,19 +740,19 @@ h1 {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: var(--bg-base);
-  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: var(--radius-sm);
   padding: 0.25rem 0.55rem;
   font-size: 0.75rem;
-  color: var(--text-secondary);
+  color: #e2e8f0;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .copy-code-btn:hover {
-  background: var(--bg-surface-hover);
-  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
 }
 
 .copy-code-btn.copied {
