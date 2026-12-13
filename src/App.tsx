@@ -321,9 +321,9 @@ function App() {
           <p>เนื่องจากระบบนี้เป็นแบบ No DB คุณต้องแนบ <strong>API Key</strong> ไปกับ Header ของทุกคำขอเพื่อยืนยันตัวตนเสมอครับ</p>
           <div className="curl-preview-header">
             <span>Header</span>
-            <CopyButton text={`x-api-key: developer_key_123`} />
+            <CopyButton text={`x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60`} />
           </div>
-          <pre><code>x-api-key: developer_key_123</code></pre>
+          <pre><code>x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60</code></pre>
           
           <h3>2. เส้นทาง API (Endpoints &amp; ตัวอย่างการเรียก)</h3>
           <p>ระบบของเรามีเส้น API ให้เลือกใช้งานทั้งหมด 4 เส้นทาง พร้อมตัวอย่างคำสั่ง cURL ดังนี้:</p>
@@ -339,9 +339,9 @@ function App() {
               </p>
               <div className="curl-preview-header">
                 <span>cURL</span>
-                <CopyButton text={`curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/user/DTO2654`} />
+                <CopyButton text={`curl -H "x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60" https://roblox-information.vercel.app/api/user/<username_or_id>`} />
               </div>
-              <pre><code>curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/user/DTO2654</code></pre>
+              <pre><code>{'curl -H "x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60" https://roblox-information.vercel.app/api/user/<username_or_id>'}</code></pre>
             </div>
 
             <div className="endpoint-card">
@@ -354,9 +354,9 @@ function App() {
               </p>
               <div className="curl-preview-header">
                 <span>cURL</span>
-                <CopyButton text={`curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/inventory/4217570031`} />
+                <CopyButton text={`curl -H "x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60" https://roblox-information.vercel.app/api/inventory/<user_id>`} />
               </div>
-              <pre><code>curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/inventory/4217570031</code></pre>
+              <pre><code>{'curl -H "x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60" https://roblox-information.vercel.app/api/inventory/<user_id>'}</code></pre>
             </div>
 
             <div className="endpoint-card">
@@ -369,9 +369,9 @@ function App() {
               </p>
               <div className="curl-preview-header">
                 <span>cURL</span>
-                <CopyButton text={`curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/equipped/4217570031`} />
+                <CopyButton text={`curl -H "x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60" https://roblox-information.vercel.app/api/equipped/<user_id>`} />
               </div>
-              <pre><code>curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/equipped/4217570031</code></pre>
+              <pre><code>{'curl -H "x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60" https://roblox-information.vercel.app/api/equipped/<user_id>'}</code></pre>
             </div>
 
             <div className="endpoint-card">
@@ -384,9 +384,9 @@ function App() {
               </p>
               <div className="curl-preview-header">
                 <span>cURL</span>
-                <CopyButton text={`curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/limiteds/4217570031`} />
+                <CopyButton text={`curl -H "x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60" https://roblox-information.vercel.app/api/limiteds/<user_id>`} />
               </div>
-              <pre><code>curl -H "x-api-key: developer_key_123" https://roblox-information.vercel.app/api/limiteds/4217570031</code></pre>
+              <pre><code>{'curl -H "x-api-key: rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60" https://roblox-information.vercel.app/api/limiteds/<user_id>'}</code></pre>
             </div>
           </div>
 

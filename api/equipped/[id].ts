@@ -2,7 +2,7 @@ export const config = {
   runtime: 'edge',
 };
 
-const API_KEY = "developer_key_123";
+const API_KEY = process.env.API_KEY || "rblx_live_9f4c2a8e1b7d3065a9c4e2f81d3b7a60";
 
 const DEFAULT_HEADERS = {
   "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
